@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home Wi-Fi</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 30px; background: #f4f4f9; }
+    .card { background: white; padding: 25px; border-radius: 12px; display: inline-block; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    button { margin-top: 15px; padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Home Wi-Fi se Connect Karein</h2>
+    <p><b>Wi-Fi Name:</b> <span id="ssid">Shubham</span></p>
+    <p><b>Password:</b> <span id="pass">Shubhu@2000</span></p>
+    <div id="qrcode" style="margin: 20px auto; display: inline-block;"></div>
+    <br>
+    <button onclick="navigator.clipboard.writeText(document.getElementById('pass').innerText); alert('Password Copy ho gaya!');">Password Copy Karein</button>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    const ssid = document.getElementById('ssid').innerText;
+    const pass = document.getElementById('pass').innerText;
+    const wifiString = `WIFI:T:WPA;S:${ssid};P:${pass};;`;
+    new QRCode(document.getElementById("qrcode"), { text: wifiString, width: 200, height: 200 });
+  </script>
+</body>
+</html>
