@@ -22,11 +22,7 @@
       box-sizing: border-box;
       box-shadow: 0 4px 14px rgba(0,0,0,0.08);
     }
-    h2 {
-      margin-top: 0;
-      font-size: 20px;
-      color: #222;
-    }
+    h2 { margin-top: 0; font-size: 20px; color: #222; }
     .info {
       background: #f8f9fa;
       padding: 12px;
@@ -36,13 +32,14 @@
       color: #333;
       word-break: break-all;
     }
-    #qrcode {
-      margin: 18px auto;
-      display: inline-block;
-      padding: 10px;
+    #qrcode img {
+      margin: 15px auto;
+      padding: 8px;
       background: #fff;
       border: 1px solid #eee;
       border-radius: 8px;
+      width: 180px;
+      height: 180px;
     }
     .btn {
       display: block;
@@ -55,20 +52,9 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .btn-primary {
-      background: #007bff;
-      color: #ffffff;
-    }
-    .btn-secondary {
-      background: #e9ecef;
-      color: #222222;
-    }
-    .note {
-      font-size: 12px;
-      color: #666;
-      margin-top: 14px;
-      line-height: 1.4;
-    }
+    .btn-primary { background: #007bff; color: #ffffff; }
+    .btn-secondary { background: #e9ecef; color: #222222; }
+    .note { font-size: 12px; color: #666; margin-top: 14px; line-height: 1.4; }
   </style>
 </head>
 <body>
@@ -79,7 +65,9 @@
       <p style="margin: 4px 0;"><b>Password:</b> <span id="pass">Shubhu@2000</span></p>
     </div>
 
-    <div id="qrcode"></div>
+    <div id="qrcode">
+      <img id="qrImg" alt="Wi-Fi QR Code" />
+    </div>
 
     <button class="btn btn-primary" onclick="copyAndOpenWifi()">
       Connect to Wi-Fi (Settings Kholein)
@@ -89,31 +77,54 @@
     </button>
 
     <p class="note">
-      *Android par button dabate hi password copy hoga aur Wi-Fi settings khul jayegi—wahan bas Paste kar dein. iPhone ya dusre phone par upar wala QR screenshot karke scan karein.
+      *Android par button dabate hi password copy hoga aur Wi-Fi settings khul jayegi—wahan bas Paste kar dein. iPhone par upar wala QR screenshot karke scan karein.
     </p>
   </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
     const ssid = document.getElementById('ssid').innerText.trim();
     const pass = document.getElementById('pass').innerText.trim();
-    const wifiString = `WIFI:T:WPA;S:${ssid};P:${pass};;`;
 
-    new QRCode(document.getElementById("qrcode"), {
-      text: wifiString,
-      width: 190,
-      height: 190
-    });
+    // Direct QR Image (hamesha load hoga)
+    const wifiString = `WIFI:T:WPA;S:${ssid};P:${pass};;`;
+    document.getElementById('qrImg').src = 
+      'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(wifiString);
+
+    // Reliable Copy function (purane aur naye dono browsers ke liye)
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text);
+      } else {
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        textArea.style.position = "fixed";
+        textArea.style.left = "-9999px";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        return new Promise((res, rej) => {
+          document.execCommand('copy') ? res() : rej();
+          textArea.remove();
+        });
+      }
+    }
 
     function copyPasswordOnly() {
-      navigator.clipboard.writeText(pass).then(() => {
-        alert('Password copy ho gaya hai!');
+      copyText(pass).then(() => {
+        alert('Password copy ho gaya hai: ' + pass);
       }).catch(() => {
-        alert('Copy nahi ho paya. Kripya manually copy karein: ' + pass);
+        alert('Copy nahi ho paya. Password: ' + pass);
       });
     }
 
     function copyAndOpenWifi() {
-      navigator.clipboard.writeText(pass).then(() => {
-        // Android devices par seedha Wi-Fi settings kholne ki koshish karega
+      copyText(pass).then(() => {
+        alert('Password copy ho gaya! Ab Wi-Fi settings khul rahi hai.');
         window.location.href = 'intent:#Intent;action=android.settings.WIFI_SETTINGS;end';
+      }).catch(() => {
+        alert('Password: ' + pass + '\nAb apne phone ki Wi-Fi settings kholein.');
+      });
+    }
+  </script>
+</body>
+</html>
